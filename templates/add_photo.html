@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Photograph — Frame &amp; Focus Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+</head>
+<body>
+
+  <div class="admin-layout">
+
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-row">
+            <svg class="camera-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"></path>
+              <circle cx="12" cy="14" r="3.5"></circle>
+            </svg>
+            <h2>Frame &amp; Focus</h2>
+          </div>
+          <span>Admin Dashboard</span>
+        </div>
+
+        <ul class="sidebar-nav">
+          <li><a href="{{ url_for('admin_dashboard') }}">Dashboard Overview</a></li>
+          <li><a href="{{ url_for('admin_dashboard') }}#photos">All Photographs</a></li>
+          <li><a href="{{ url_for('add_photo') }}" class="active">+ Add Photograph</a></li>
+          <li><a href="{{ url_for('admin_dashboard') }}#categories">Manage Categories</a></li>
+          <li><a href="{{ url_for('admin_dashboard') }}#messages">Contact Messages</a></li>
+          <li><a href="{{ url_for('index') }}" target="_blank">View Website &#8599;</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        Signed in as <strong>{{ admin_username }}</strong>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-outline btn-sm">Log Out</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="topbar">
+        <div>
+          <h1>Add Photograph</h1>
+          <p>Choose a photo and write a little note to keep with it.</p>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">&larr; Back to Dashboard</a>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="panel form-card">
+        <form method="POST" action="{{ url_for('add_photo') }}" enctype="multipart/form-data">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="title">Photograph Title *</label>
+              <input type="text" id="title" name="title" placeholder="e.g. Evening Sky" required />
+            </div>
+
+            <div class="form-group">
+              <label for="category_id">Category *</label>
+              <select id="category_id" name="category_id" required>
+                <option value="">-- Choose a category --</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="photographer">Photographer</label>
+              <input type="text" id="photographer" name="photographer" value="Ananta Sharma" />
+            </div>
+
+            <div class="form-group">
+              <label for="location">Location</label>
+              <input type="text" id="location" name="location" placeholder="e.g. Kothanpur, Bangalore" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Little Description</label>
+            <textarea
+              id="description"
+              name="description"
+              rows="3"
+              placeholder="Write a short memory or note about this photo..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="imageInput">Choose Image File (PNG, JPG, WEBP, GIF — max 8 MB) *</label>
+            <input type="file" id="imageInput" name="image" accept="image/*" required />
+            <div class="preview-box" id="previewBox">
+              A preview of your photograph will appear here.
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-green">Upload Photograph</button>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

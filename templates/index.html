@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frame &amp; Focus — A Photo Hosting Gallery</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <!-- Minimal Camera Outline Icon -->
+        <svg class="camera-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"></path>
+          <circle cx="12" cy="14" r="3.5"></circle>
+        </svg>
+        <span>Frame &amp; Focus</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="{{ url_for('admin_login') }}" class="nav-admin-btn">Admin Login</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- 1. Home / Hero Section -->
+  <section id="home" class="hero">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <span class="hero-subtitle">A photo hosting gallery</span>
+      <h1>Frame &amp; Focus</h1>
+      <p>For there&rsquo;s happiness in what I keep</p>
+      <div class="hero-buttons">
+        <a href="#gallery" class="btn btn-light">View Gallery</a>
+        <a href="#categories" class="btn btn-outline-light">Browse Categories</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Categories Section -->
+  <section id="categories" class="section section-soft">
+    <div class="container">
+      <div class="section-heading">
+        <span class="section-tag">Collections</span>
+        <h2>Categories</h2>
+        <p>Click any collection below to view its photographs in the gallery.</p>
+      </div>
+
+      <div class="categories-grid">
+        {% for cat in categories %}
+        <div class="category-card" data-category="{{ cat.id }}">
+          <div class="category-card-top">
+            <h3>{{ cat.name }}</h3>
+            <span class="count-badge">{{ cat.photo_count }} photo{{ 's' if cat.photo_count != 1 else '' }}</span>
+          </div>
+          <p>{{ cat.description or 'A collection of saved moments.' }}</p>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <h3>No categories yet</h3>
+          <p>Log into the <a href="{{ url_for('admin_login') }}">Admin Dashboard</a> to add categories.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Gallery Section -->
+  <section id="gallery" class="section">
+    <div class="container">
+      <div class="section-heading">
+        <span class="section-tag">Gallery</span>
+        <h2>Photographs</h2>
+        <p>Filter by category or search by title. Click any photograph to open it larger.</p>
+      </div>
+
+      <!-- Filter buttons & search box -->
+      <div class="gallery-controls">
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-category="all">All Photos</button>
+          {% for cat in categories %}
+          <button class="filter-btn" data-category="{{ cat.id }}">{{ cat.name }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search title or photographer..." />
+        </div>
+      </div>
+
+      <p class="gallery-count" id="galleryCount">
+        Showing {{ photos|length }} photograph{{ 's' if photos|length != 1 else '' }}
+      </p>
+
+      <!-- Photo Gallery (grouped neatly by category; updated via /api/photos when filtering) -->
+      <div class="gallery-wrapper" id="galleryGrid">
+        {% if photos %}
+          {% for cat in categories %}
+            {% set cat_photos = photos | selectattr('category_id', 'equalto', cat.id) | list %}
+            {% if cat_photos %}
+            <div class="gallery-group">
+              <div class="gallery-group-header">
+                <div>
+                  <h3>{{ cat.name }}</h3>
+                  <p>{{ cat.description or 'A collection of saved moments.' }}</p>
+                </div>
+                <span class="count-badge">{{ cat_photos|length }} photo{{ 's' if cat_photos|length != 1 else '' }}</span>
+              </div>
+
+              <div class="gallery-grid">
+                {% for photo in cat_photos %}
+                <article
+                  class="photo-card"
+                  data-image="{{ url_for('static', filename='uploads/' + photo.filename) }}"
+                  data-title="{{ photo.title }}"
+                  data-category="{{ photo.category_name }}"
+                  data-photographer="{{ photo.photographer }}"
+                  data-location="{{ photo.location }}"
+                  data-date="{{ photo.uploaded_at or '' }}"
+                  data-description="{{ photo.description }}"
+                >
+                  <div class="photo-thumb-wrap">
+                    <img
+                      src="{{ url_for('static', filename='uploads/' + photo.filename) }}"
+                      alt="{{ photo.title }}"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="photo-info">
+                    <h3>{{ photo.title }}</h3>
+                    <p class="photo-meta">
+                      By {{ photo.photographer }}{% if photo.location %} &bull; {{ photo.location }}{% endif %}
+                    </p>
+                  </div>
+                </article>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+        <div class="empty-state">
+          <h3>No photographs uploaded yet</h3>
+          <p>
+            Log into the <a href="{{ url_for('admin_login') }}">Admin Dashboard</a>
+            to upload your first photograph.
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. About Section -->
+  <section id="about" class="section section-soft">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-image-frame">
+          <img
+            src="{{ url_for('static', filename='images/hero-bg.jpg') }}"
+            alt="Green leaves and white blossoms against a clear blue sky"
+          />
+        </div>
+
+        <div class="about-content">
+          <span class="section-tag">About</span>
+          <h2>A simple photo hosting project</h2>
+          <p>
+            Frame &amp; Focus is a college web-development workflow project that has been built
+            for demonstrating how a public website, a backend server, a database, and an admin
+            dashboard work together as one complete application.
+          </p>
+          <p>
+            Every photograph shown on this page is stored in the local database with its title,
+            category, and a little description.
+          </p>
+          <p>
+            Administrators can log in using a username and password to upload or modify images
+            and read contact messages.
+          </p>
+          <p class="about-credit">&mdash; Made by Ananta Sharma</p>
+
+          <div class="about-highlights">
+            <div class="highlight-box">
+              <strong>{{ total_photos }}</strong>
+              <span>Hosted Photos</span>
+            </div>
+            <div class="highlight-box">
+              <strong>{{ total_categories }}</strong>
+              <span>Categories</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Contact Section -->
+  <section id="contact" class="section">
+    <div class="container">
+      <div class="section-heading">
+        <span class="section-tag">Contact</span>
+        <h2>Let&rsquo;s Connect</h2>
+        <p>Leave a note, ask about a photograph, or simply say hello.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info-card">
+          <h3>Let&rsquo;s Connect</h3>
+          <p>
+            Messages sent through this form are saved directly to the local MySQL database
+            through the Python backend and can be viewed in the admin dashboard.
+          </p>
+
+          <div class="contact-detail">
+            <strong>Created By</strong>
+            <span>Ananta Sharma</span>
+          </div>
+          <div class="contact-detail">
+            <strong>Location</strong>
+            <span>Kothanpur, Bangalore</span>
+          </div>
+          <div class="contact-detail">
+            <strong>Admin Panel</strong>
+            <a href="{{ url_for('admin_login') }}" style="color: #3b698e; text-decoration: underline;">
+              Log in to manage photos &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-form-card">
+          <form id="contactForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactName">Your Name *</label>
+                <input type="text" id="contactName" placeholder="Your name" required />
+              </div>
+              <div class="form-group">
+                <label for="contactEmail">Email Address *</label>
+                <input type="email" id="contactEmail" placeholder="you@example.com" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="contactSubject">Subject</label>
+              <input type="text" id="contactSubject" placeholder="A note or question" />
+            </div>
+
+            <div class="form-group">
+              <label for="contactMessage">Message *</label>
+              <textarea id="contactMessage" rows="5" placeholder="Write your message here..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Send Message</button>
+            <div class="form-status" id="formStatus"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>Frame &amp; Focus</strong> &mdash; Made by Ananta Sharma</p>
+      <ul class="footer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="{{ url_for('admin_login') }}">Admin</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
+      <div class="lightbox-image-wrap">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <div class="lightbox-details">
+        <span class="lightbox-badge" id="lightboxCategory">Category</span>
+        <h3 id="lightboxTitle">Photo Title</h3>
+        <ul class="lightbox-meta-list">
+          <li><strong>Photographer:</strong> <span id="lightboxPhotographer"></span></li>
+          <li><strong>Location:</strong> <span id="lightboxLocation"></span></li>
+          <li><strong>Uploaded:</strong> <span id="lightboxDate"></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
