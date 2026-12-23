@@ -7,11 +7,13 @@
 -- OR just run `python app.py` and it creates everything
 -- automatically for you!
 -- ============================================================
+CREATE DATABASE IF NOT EXISTS frame_and_focus
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 
-CREATE DATABASE IF NOT EXISTS frame_and_focus;
 USE frame_and_focus;
 
--- 1. Admin users table (for Admin Dashboard login)
+-- 1. Admin accounts
 CREATE TABLE IF NOT EXISTS admins (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,
@@ -19,8 +21,7 @@ CREATE TABLE IF NOT EXISTS admins (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. Categories table
---    Life in Bloom, The Other Side, Paws & Woofs, Taste of Life
+-- 2. Photo categories
 CREATE TABLE IF NOT EXISTS categories (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
@@ -28,7 +29,7 @@ CREATE TABLE IF NOT EXISTS categories (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 3. Photographs table (stores details; image files live in static/uploads/)
+-- 3. Photographs
 CREATE TABLE IF NOT EXISTS photos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(150) NOT NULL,
@@ -41,7 +42,7 @@ CREATE TABLE IF NOT EXISTS photos (
     FOREIGN KEY (category_id) REFERENCES categories(id)
 );
 
--- 4. Contact form messages table (submitted from Public Website)
+-- 4. Contact messages
 CREATE TABLE IF NOT EXISTS messages (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
