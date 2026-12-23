@@ -242,12 +242,17 @@ def index():
     cursor.close()
     conn.close()
 
+    for photo in photos:
+        photo["thumbnail"] = (
+            os.path.splitext(photo["filename"])[0] + ".webp"
+            )
+
     return render_template(
-        "index.html",
-        categories=categories,
-        photos=photos,
-        total_photos=len(photos),
-        total_categories=len(categories),
+         "index.html",
+          categories=categories,
+          photos=photos,
+          total_photos=len(photos),
+          total_categories=len(categories),
     )
 
 

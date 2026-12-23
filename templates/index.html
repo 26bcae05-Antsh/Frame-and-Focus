@@ -132,9 +132,11 @@
                 >
                   <div class="photo-thumb-wrap">
                     <img
-                      src="{{ url_for('static', filename='uploads/' + photo.filename) }}"
-                      alt="{{ photo.title }}"
-                      loading="lazy"
+                       src="{{ url_for('static', filename='thumbnails/' + photo.thumbnail) }}"
+                       alt="{{ photo.title }}"
+                       loading="lazy"
+                       decoding="async"
+                       fetchpriority="low"
                     />
                   </div>
                   <div class="photo-info">
