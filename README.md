@@ -1,256 +1,111 @@
-# Frame & Focus — A Photo Hosting Gallery
+# Frame & Focus
 
-**Made by Ananta Sharma** · Kothanpur, Bangalore
+> *For there's happiness in what I keep.*
 
-> *Frame & Focus — For there's happiness in what I keep.*
+A full-stack photo hosting gallery with a public showcase, category filtering, search, contact form, and session-authenticated admin dashboard — built with Flask, MySQL, and vanilla HTML/CSS/JavaScript.
 
-Frame & Focus is a college web-development project demonstrating the integration of a public-facing website, Python backend, MySQL database, and administrator dashboard into one complete web application.
+Made by Ananta Sharma · Kothanpur, Bangalore
 
-The project allows visitors to explore photographs, browse collections, search the gallery, and contact the administrator. The administrator can manage photographs, categories, and visitor messages through a dedicated dashboard.
-
----
-
-## Technologies Used
-
-| Layer | Technology |
-|---|---|
-| Frontend | HTML5, CSS3, JavaScript |
-| Backend | Python, Flask |
-| Database | MySQL 8.0 |
-| Database Connector | MySQL Connector/Python |
-| Image Optimisation | Pillow, WebP |
-| Version Control | Git & GitHub |
-
----
-
-## Features
-
-### 1. Public Website (Single Page)
-
-- **Home:** A calm sky-and-leaves hero section featuring the title Frame & Focus.
-- **Categories:** Four photograph collections loaded from MySQL:
-  - **Life in Bloom** — Nature, clouds, flowers, and trees.
-  - **The Other Side** — Architecture, quiet streets, roads, and everyday places.
-  - **Paws & Woofs** — Dogs and furry companions.
-  - **Taste of Life** — Food, meals, and little bites worth remembering.
-- **Gallery:** Filter photographs by category and search by title or location.
-- **Lightbox:** Open photographs in a full-size viewing interface.
-- **About:** Project information and live database statistics.
-- **Contact (Let's Connect):** A contact form that stores visitor messages in MySQL.
-
-### 2. Admin Dashboard
-
-- **Authentication:** Admin login and logout with hashed passwords.
-- **Dashboard Overview:** Summary of photographs, categories, messages, and latest uploads.
-- **Add Photographs:** Upload PNG, JPG, JPEG, WEBP, and GIF images (maximum 8 MB).
-- **Live Preview:** Preview photographs before uploading.
-- **Edit Photographs:** Update titles, categories, photographer names, locations, descriptions, and images.
-- **Delete Photographs:** Remove photograph records and their associated image files.
-- **Manage Categories:** Add, edit, and delete photograph categories.
-- **Contact Messages:** Read and delete visitor messages.
-
-### 3. Image Optimisation
-
-- Generates lightweight WebP thumbnails from original photographs.
-- Stores thumbnails separately in `static/thumbnails/`.
-- Uses optimised thumbnails for gallery previews to reduce loading time and improve scrolling performance.
-- Retains original photographs in `static/uploads/` for full-size viewing.
-
----
-
-## Project Folder Structure
-
-```text
-Frame-and-Focus/
-├── app.py                     # Flask backend and MySQL connection
-├── requirements.txt           # Python dependencies
-├── README.md                  # Project documentation
-├── .gitignore                 # Excludes secrets and temporary files
-├── create_thumbnails.py       # WebP thumbnail generation
-│
-├── database/
-│   └── schema.sql             # MySQL database schema
-│
-├── static/
-│   ├── css/
-│   │   ├── style.css          # Public website styling
-│   │   └── admin.css          # Admin dashboard styling
-│   │
-│   ├── js/
-│   │   ├── script.js          # Gallery and contact interactions
-│   │   └── admin.js           # Admin dashboard interactions
-│   │
-│   ├── images/
-│   │   └── hero-bg.jpg        # Hero background image
-│   │
-│   ├── uploads/               # Original photographs
-│   └── thumbnails/            # Optimised WebP thumbnails
-│
-└── templates/
-    ├── index.html
-    ├── login.html
-    ├── admin.html
-    ├── add_photo.html
-    └── edit_photo.html
-```
-
----
-
-## Installation and Setup
+## How to Run
 
 ### Prerequisites
 
-Install the following before running the project:
-
-- Python 3.10 or later
+- Python 3.10+
 - MySQL Server 8.0
 - Git
-- Visual Studio Code (recommended)
 
-### 1. Clone the GitHub Repository
+### Setup
 
-```bash
-git clone https://github.com/26bcae05-Antsh/Frame-and-Focus.git
-cd Frame-and-Focus
-```
+1. Clone the repository:
 
-### 2. Install Python Dependencies
+   ```bash
+   git clone https://github.com/26bcae05-Antsh/Frame-and-Focus.git
+   cd Frame-and-Focus
+   ```
 
-```bash
-pip install -r requirements.txt
-```
+2. Install Python dependencies:
 
-### 3. Configure Environment Variables
+   ```bash
+   pip install -r requirements.txt
+   pip install Pillow  # required only for create_thumbnails.py
+   ```
 
-Create a file named `.env` in the project root directory.
+3. Create a `.env` file in the project root with local MySQL credentials (already listed in `.gitignore`):
 
-Add your own MySQL configuration:
+   ```env
+   DB_HOST=localhost
+   DB_USER=root
+   DB_PASSWORD=your_mysql_password
+   DB_NAME=frame_and_focus
+   DB_PORT=3306
+   ```
 
-```env
-DB_HOST=127.0.0.1
-DB_USER=frame_app
-DB_PASSWORD=YOUR_MYSQL_PASSWORD
-DB_NAME=frame_and_focus
-DB_PORT=3306
-```
+4. *(Optional)* Regenerate WebP thumbnails from `static/uploads/` into `static/thumbnails/`:
 
-Replace `YOUR_MYSQL_PASSWORD` with the password configured for your MySQL application user.
+   ```bash
+   python create_thumbnails.py
+   ```
 
-**Important:** Never upload `.env` to GitHub. It is excluded through `.gitignore`.
+   Pre-generated thumbnails for the bundled sample images are already included in `static/thumbnails/`.
 
-### 4. Configure MySQL Database
+5. Start the application:
 
-Make sure your MySQL server is running and that the configured database user has the required privileges.
+   ```bash
+   python app.py
+   ```
 
-The application uses the database:
+   On startup, `init_db()` connects to MySQL, creates the `frame_and_focus` database and tables (equivalent to `database/schema.sql`), seeds four starter categories (`Life in Bloom`, `The Other Side`, `Paws & Woofs`, `Taste of Life`), and adds a default admin account if none exists.
 
-```text
-frame_and_focus
-```
+   `database/schema.sql` can also be imported manually if preferred.
 
-The database schema is provided in:
-
-```text
-database/schema.sql
-```
-
-To create the database tables manually, execute the SQL file using MySQL:
-
-```bash
-mysql -u frame_app -p < database/schema.sql
-```
-
-The application also includes database initialisation logic.
-
-### 5. Generate Image Thumbnails
-
-To generate optimised WebP thumbnails, run:
-
-```bash
-python create_thumbnails.py
-```
-
-The generated thumbnails are stored in:
-
-```text
-static/thumbnails/
-```
-
-Original photographs remain in:
-
-```text
-static/uploads/
-```
-
-### 6. Start the Flask Application
-
-Run:
-
-```bash
-python app.py
-```
-
-The application starts on port 5000.
-
----
-
-## Access the Website
-
-Once the Flask server is running, open your browser.
+### Endpoints
 
 | Page | URL |
 |---|---|
-| Public Website | http://127.0.0.1:5000 |
-| Admin Login | http://127.0.0.1:5000/admin/login |
+| Public Gallery | `http://127.0.0.1:5000` |
+| Admin Login | `http://127.0.0.1:5000/admin/login` |
 
-### Admin Login
+Default seeded admin credentials: `admin` / `frame123` (change before any public deployment).
 
-For the initial college demonstration, the application provides a default administrator account:
+## How It Was Built
 
-- **Username:** `admin`
-- **Password:** `frame123`
-
-Change the default password before deploying the application publicly.
-
----
-
-## Database Structure
-
-The application uses MySQL with four main tables:
-
-| Table | Purpose |
+| Layer | Technology |
 |---|---|
-| `admins` | Stores administrator account information and password hashes. |
-| `categories` | Stores photograph collection categories. |
-| `photos` | Stores photograph details and image filenames. |
-| `messages` | Stores visitor contact form submissions. |
+| Backend | Python, Flask, Werkzeug |
+| Database | MySQL 8.0 (`mysql-connector-python`) |
+| Frontend | HTML5, CSS3, Vanilla JavaScript, Jinja2 |
+| Media Processing | Pillow (WebP thumbnails) |
 
-The database schema is available in `database/schema.sql`.
+### Backend (`app.py`)
 
----
+- Single-module Flask app serving both Jinja2-rendered pages and JSON endpoints (`/api/photos`, `/api/categories`, `/api/contact`).
+- Lightweight `.env` loader implemented with the Python standard library (no `python-dotenv` dependency).
+- Automatic database bootstrap (`init_db()`) managing four MySQL tables:
+  - `admins` — administrator accounts with Werkzeug-hashed passwords.
+  - `categories` — photo collection metadata.
+  - `photos` — titles, descriptions, photographer, location, upload timestamp, filename, and a foreign key to `categories`.
+  - `messages` — visitor submissions from the contact form.
+- Session-based authentication via a `login_required` decorator protecting all `/admin` routes.
+- CRUD routes for photos (`/admin/add`, `/admin/edit/<id>`, `/admin/delete/<id>`), categories (`/admin/categories/...`), and messages (`/admin/messages/delete/<id>`).
+- Upload hardening using `secure_filename` with UUID-prefixed filenames, an extension allowlist (`png`, `jpg`, `jpeg`, `webp`, `gif`), and an 8 MB `MAX_CONTENT_LENGTH` limit.
+- Blocks deleting categories that still contain photos.
 
-## Version Control and Source Code
+### Frontend (`templates/` & `static/`)
 
-The project source code is maintained using Git and GitHub.
+- Single-page public gallery (`index.html`) styled with CSS custom properties, CSS Grid, and responsive media queries (`static/css/style.css`).
+- `static/js/script.js` handles navbar scroll state, mobile navigation, debounced live search and category filtering against `/api/photos` (with client-side HTML escaping), a lightbox modal with `Escape`-key closing, and async contact form submissions to `/api/contact`.
+- Dedicated admin templates (`login.html`, `admin.html`, `add_photo.html`, `edit_photo.html`) styled with `static/css/admin.css`, paired with `static/js/admin.js` for live image previews, delete confirmations, and inline category editing.
 
-**GitHub Repository:**  
-https://github.com/26bcae05-Antsh/Frame-and-Focus
+### Image Pipeline (`create_thumbnails.py`)
 
-The repository contains the frontend, backend, database schema, templates, image optimisation script, and required static assets.
+- Iterates over `static/uploads/`, corrects orientation with `ImageOps.exif_transpose`, resizes images to fit within `700×700`, and saves WebP thumbnails (quality `78`, method `6`) to `static/thumbnails/`.
+- Initial gallery renders serve WebP thumbnails with `loading="lazy"` and `decoding="async"`, while the lightbox loads the full-resolution original from `static/uploads/`.
 
-The repository is public so that mentors and reviewers can access the source code.
+## Roadmap
 
----
-
-## Project Objective
-
-The primary objective of Frame & Focus is to demonstrate practical understanding of full-stack web development, including:
-
-- Frontend website development.
-- Backend programming using Python and Flask.
-- Database connectivity and CRUD operations using MySQL.
-- Administrator authentication and content management.
-- Image uploading and optimisation.
-- Version control and source code management using Git and GitHub.
-
-**Frame & Focus — For there's happiness in what I keep.**
+- [ ] **Automated thumbnail lifecycle** — Generate WebP thumbnails automatically on upload/edit, delete stale thumbnails when photos are removed or replaced, and serve thumbnails in `/api/photos` responses with fallback to originals.
+- [ ] **Dependency & config cleanup** — Add `Pillow` to `requirements.txt`, load `SECRET_KEY` after `.env` parsing, and add a `.env.example` template.
+- [ ] **Security & production hardening** — Add CSRF protection to forms, introduce an admin password-change flow instead of hardcoded default credentials, validate uploaded image headers beyond extensions, and add a WSGI server setup (e.g., Gunicorn) instead of `debug=True`.
+- [ ] **Gallery & UX improvements** — Display photo descriptions in the lightbox, add previous/next lightbox navigation, and support pagination or infinite scroll for larger collections.
+- [ ] **Sample data seeding** — Add an optional SQL seed or CLI command linking the bundled images in `static/uploads/`.
+- [ ] **Deployment & storage** — Containerize with Docker Compose (Flask + MySQL) and support optional object storage (e.g., S3 or Cloudflare R2) for uploaded media.
